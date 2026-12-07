@@ -1,0 +1,23 @@
+{
+  "name": "midnight-whiskers-pixelcore",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:forma": "node scripts/build-forma-assets.mjs",
+    "build:splats": "node scripts/build-ink-splats.mjs",
+    "build:sfx": "node scripts/generate-elevenlabs-sfx.mjs",
+    "build:assets": "npm run build:forma && npm run build:splats",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "forma-3d": "latest",
+    "shapeshift-labs-ink-studio": "github:siliconjungle/shapeshift-labs-ink-studio"
+  }
+}

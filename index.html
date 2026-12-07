@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Midnight Whiskers · よなかのひげさんぽ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- ======================================================================= -->
+  <!-- EARLY-2000s JAPANESE LOADING & TITLE MENU OVERLAY (WITH 3D CAT PAW)     -->
+  <!-- ======================================================================= -->
+  <div id="title-screen">
+    <div class="title-backdrop"></div>
+    <div class="ps2-win title-card">
+      <div class="ps2-header">
+        <span class="pip">◆</span>
+        <span>水族館まえ · AQUARIUM BLOCK 2001</span>
+        <span class="pip">◆</span>
+      </div>
+
+      <div class="title-hero">
+        <div class="paw-frame">
+          <canvas id="paw-canvas" width="120" height="120"></canvas>
+          <div id="paw-badge">3D PAW</div>
+        </div>
+        <div class="title-copy">
+          <div class="title-ruby">よなかの ひげさんぽ · 水族館まえ</div>
+          <h1 class="title-logo">MIDNIGHT<br />WHISKERS</h1>
+          <div class="title-tag">PIXELCORE SPLAT EDITION</div>
+        </div>
+      </div>
+
+      <!-- Loading Progress Bar (switches seamlessly to Menu once 100% loaded) -->
+      <div id="loading-bar-wrap">
+        <div class="load-label-row">
+          <span id="loading-sub">よみこみちゅう... NOW LOADING</span>
+          <span id="loading-pct">0%</span>
+        </div>
+        <div id="loading-pips">
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span>
+        </div>
+      </div>
+
+      <!-- Classic PS2 Menu List -->
+      <div id="menu-actions" class="hidden">
+        <div id="menu-list">
+          <button id="btn-start" class="menu-item active" data-idx="0">
+            <span class="menu-cursor">▶</span>
+            <span class="menu-jp">はじめる</span>
+            <span class="menu-en">START STROLL</span>
+          </button>
+          <button id="btn-howto" class="menu-item" data-idx="1">
+            <span class="menu-cursor">▶</span>
+            <span class="menu-jp">あそびかた</span>
+            <span class="menu-en">HOW TO PLAY</span>
+          </button>
+          <button id="btn-menu-sys" class="menu-item" data-idx="2">
+            <span class="menu-cursor">▶</span>
+            <span class="menu-jp">せってい</span>
+            <span class="menu-en">SYSTEM</span>
+          </button>
+        </div>
+
+        <div id="howto-panel" class="menu-subpanel hidden">
+          <div class="subpanel-title">◆ CONTROLS · そうさほうほう</div>
+          <div class="howto-grid">
+            <div><b>WASD / STICK / CLICK</b></div><div>あるく · Walk &amp; Tap-to-Move</div>
+            <div><b>SPACE / HOP</b></div><div>ジャンプ · Hop onto steps</div>
+            <div><b>E / TALK / TAP</b></div><div>はなす · Talk, Catnip, Vending</div>
+            <div><b>M / MEOW</b></div><div>なく · Call fish &amp; reply cats</div>
+            <div><b>Q / R / L1·R1</b></div><div>かいてん · Rotate 90° view</div>
+          </div>
+        </div>
+
+        <div id="menu-sys-panel" class="menu-subpanel hidden">
+          <div class="subpanel-title">◆ SYSTEM · せってい</div>
+          <div class="sys-row">
+            <span>PIXEL SIZE</span>
+            <div class="q-grid">
+              <button data-px="2" class="px-btn q-btn">2X</button>
+              <button data-px="3" class="px-btn q-btn active">3X</button>
+              <button data-px="4" class="px-btn q-btn">4X</button>
+            </div>
+          </div>
+          <div class="sys-row">
+            <span>SOUND FX</span>
+            <button id="menu-sfx-toggle" class="px-btn sys-toggle active">ON</button>
+          </div>
+          <div class="sys-row">
+            <span>NIGHT AMBIENCE</span>
+            <button id="menu-amb-toggle" class="px-btn sys-toggle active">ON</button>
+          </div>
+        </div>
+
+        <div id="press-start-hint" class="blink-hint">PRESS START / タップしてはじめる</div>
+      </div>
+
+      <div class="title-footer">© 2001 PIXELCORE STUDIO · 水族 · ELEVENLABS SFX</div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- WORLD-SPACE PROMPTS & SPEECH BUBBLES                                    -->
+  <!-- ======================================================================= -->
+  <div id="world-overlays">
+    <div id="interact-prompt" class="hidden">
+      <span class="key-chip">E</span>
+      <span id="interact-prompt-text">Interact</span>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- EARLY-2000s JAPANESE IN-GAME HUD                                        -->
+  <!-- ======================================================================= -->
+  <div id="hud-left" class="gameplay-ui hidden">
+    <div class="ps2-win hud-card">
+      <div class="ps2-header compact">
+        <span class="pip">◆</span>
+        <span>ねこてちょう · CAT NOTEBOOK</span>
+        <button id="btn-hud-collapse" class="hud-min-btn" title="Toggle">▾</button>
+      </div>
+      <div id="hud-objectives" class="hud-body">
+        <div class="notebook-top">
+          <div id="player-portrait" class="portrait-chip"></div>
+          <div class="notebook-stats">
+            <div class="hud-row">
+              <span>🐟 たいやき</span>
+              <span id="hud-treats" class="val-amber">0 / 5</span>
+            </div>
+            <div class="hud-row">
+              <span>🌿 またたび</span>
+              <span id="hud-catnip" class="val-mint">0 / 3</span>
+            </div>
+            <div class="hud-row">
+              <span>🐱 ともだち</span>
+              <span id="hud-cats" class="val-pink">0 / 2</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mood-row">
+          <span>💖 きぶん MOOD</span>
+          <div id="mood-pips" class="mood-pips">
+            <span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div id="zoomies-hud" class="hidden">
+          <div class="hud-row">
+            <span>⚡ FEVER! またたびモード</span>
+            <span id="zoomies-sec">10.0s</span>
+          </div>
+          <div id="zoomies-bar-wrap"><div id="zoomies-bar"></div></div>
+        </div>
+        <div id="mayor-badge" class="hidden">👑 よなかの ちょうちょう · MAYOR!</div>
+      </div>
+    </div>
+    <div id="toast-box" class="ps2-win hidden"></div>
+  </div>
+
+  <!-- Top-Right System Strip -->
+  <div id="hud-right" class="gameplay-ui hidden">
+    <div class="hud-bar">
+      <div class="ps2-win fps-pill">
+        <span id="fps-dot"></span>
+        <span id="fps-val">60</span>
+        <span class="fps-unit">FPS</span>
+      </div>
+      <button id="btn-rot-l" class="px-btn icon-btn" title="Rotate Left (Q)">L1 ⟲</button>
+      <button id="btn-rot-r" class="px-btn icon-btn" title="Rotate Right (R)">⟳ R1</button>
+      <button id="btn-audio" class="px-btn icon-btn" title="Toggle Sound">🔊</button>
+      <button id="btn-open-menu" class="px-btn icon-btn" title="Title Menu">MENU</button>
+      <button id="btn-settings" class="px-btn icon-btn" title="System">SYS</button>
+    </div>
+    <div id="settings-panel" class="ps2-win hidden">
+      <div class="subpanel-title">◆ PIXELCORE SIZE</div>
+      <div class="q-grid">
+        <button data-px="2" class="px-btn q-btn">2X</button>
+        <button data-px="3" class="px-btn q-btn active">3X</button>
+        <button data-px="4" class="px-btn q-btn">4X</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Desktop Key Hints -->
+  <div id="desktop-hints" class="ps2-win gameplay-ui hidden">
+    <span><b>WASD/CLICK</b> MOVE</span>
+    <span><b>SPACE</b> HOP</span>
+    <span><b>E</b> TALK</span>
+    <span><b>M</b> MEOW</span>
+    <span><b>Q/R</b> ROTATE</span>
+  </div>
+
+  <!-- Mobile / Tablet Analog Thumbstick + Handheld Action Cluster -->
+  <div id="touch-controls" class="gameplay-ui hidden">
+    <div id="joystick-zone">
+      <div id="joystick-base">
+        <div class="stick-cross-h"></div>
+        <div class="stick-cross-v"></div>
+        <div id="joystick-knob"></div>
+      </div>
+    </div>
+    <div class="touch-actions">
+      <div class="touch-row">
+        <button id="touch-meow" class="px-btn touch-act">♪ なきごえ MEOW</button>
+        <button id="touch-jump" class="px-btn touch-act">↑ ジャンプ HOP</button>
+      </div>
+      <button id="touch-interact" class="px-btn touch-act">○ しらべる TALK</button>
+    </div>
+  </div>
+
+  <!-- Bottom-Right Radar Mini-Map -->
+  <div id="minimap-wrap" class="ps2-win gameplay-ui hidden">
+    <div class="ps2-header mini">
+      <span class="pip">◆</span>
+      <span>ちず · BLOCK MAP</span>
+    </div>
+    <canvas id="minimap" width="116" height="88"></canvas>
+    <div class="mm-legend">
+      <span style="color:#fff">●YOU</span>
+      <span style="color:#ffb454">★FISH</span>
+      <span style="color:#52ffb8">✦NIP</span>
+      <span style="color:#ff8fab">●CAT</span>
+    </div>
+  </div>
+
+  <!-- Classic Early-2000s Japanese RPG Dialogue Box -->
+  <div id="dialog-overlay" class="hidden">
+    <div id="dialog-tab" class="ps2-win">
+      <span class="pip">◆</span>
+      <span id="dialog-name">ケンジ · KENJI</span>
+      <span id="dialog-role">Aquarium Watcher</span>
+    </div>
+    <div class="ps2-win dialog-frame">
+      <div class="dialog-top">
+        <div id="dialog-avatar" class="dialog-portrait"></div>
+        <div class="dialog-copy-wrap">
+          <p id="dialog-text"></p>
+          <span id="dialog-caret" class="hidden">▼</span>
+        </div>
+      </div>
+      <div id="dialog-choices"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
