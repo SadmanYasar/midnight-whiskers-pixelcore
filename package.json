@@ -13,11 +13,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "three": "^0.170.0"
   },
   "devDependencies": {
-    "vite": "^6.0.0",
     "forma-3d": "latest",
-    "shapeshift-labs-ink-studio": "github:siliconjungle/shapeshift-labs-ink-studio"
+    "shapeshift-labs-ink-studio": "github:siliconjungle/shapeshift-labs-ink-studio",
+    "vite": "^6.0.0"
   }
 }
