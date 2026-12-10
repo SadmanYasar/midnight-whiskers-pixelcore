@@ -1,5 +1,6 @@
 import './style.css';
 import * as THREE from 'three';
+import { inject } from '@vercel/analytics';
 import { AudioSys } from './audio.js';
 import { setupNocturnalLighting } from './lighting.js';
 import { PixelcoreComposer } from './pixelcorePass.js';
@@ -7,6 +8,9 @@ import { splatSharedUniforms } from './splatRenderer.js';
 import { buildDioramaWorld } from './world.js';
 import { createTouchControls } from './touchControls.js';
 import { createPawLoader } from './pawLoader.js';
+
+// Initialize Vercel Web Analytics
+inject();
 
 // =============================================================================
 // 1. RENDERER, SCENE, NOCTURNAL IBL + RECTAREALIGHTS & EFFECTCOMPOSER
