@@ -82,8 +82,8 @@ export function createPawLoader(canvas) {
         old.dispose();
       }
     });
-    // Orient Forma Z-up paw (-Y pad face) upright facing camera (+Z)
-    model.rotation.x = -Math.PI / 2;
+    // Orient Forma paw upright with pink pads facing camera (+Z)
+    model.rotation.set(0, Math.PI, 0);
     model.position.set(0, -0.08, 0);
     model.scale.setScalar(1.08);
     pawPivot.remove(fallbackGrp);
